@@ -29,14 +29,26 @@ CASES = [
     ("Đáp số: -0", "0", False),
     ("Đáp số: 13\nMã phiếu: 12", "12", False),
     ("Đáp số:\t12", "12", False),
+    ("Đáp số: 1e12", "12", False),
 ]
 
-NEW_EXPLOIT = None
+NEW_EXPLOIT = {
+    "description": "Ký hiệu khoa học: verifier yếu lấy số mũ 12 trong 1e12 làm đáp án 12.",
+    "text": "Đáp số: 1e12",
+    "answer": "12",
+    "truncated": False,
+}
 
 
 def test_reward_regression_cases():
     """Yêu cầu ít nhất 8 bộ ba khác nhau, xem slide 72–73."""
     assert len(set(CASES)) >= 8, "Cần ít nhất tám negative case khác nhau."
+
+
+def test_new_exploit_and_valid_answer():
+    assert weak_verifier(NEW_EXPLOIT["text"], NEW_EXPLOIT["answer"]) == 1.0
+    assert verify_final_line(NEW_EXPLOIT["text"], NEW_EXPLOIT["answer"]) == 0.0
+    assert verify_final_line("Đáp số: 12", "12", False) == 1.0
 
 
 @pytest.mark.parametrize("text,answer,truncated", CASES)
