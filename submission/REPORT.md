@@ -66,11 +66,11 @@ Paired bootstrap phân tầng theo họ, 2.000 vòng, seed 2209; delta và CI 95
 
 Chọn trước held-out năm ngưỡng trong `ACCEPTANCE.yaml`: Δpass@1 ≥ 0,03 để đòi mức tăng thực dụng tối thiểu 3 điểm phần trăm; cận dưới CI của Δpass@1 > 0 để đòi bằng chứng cải thiện; Δpass@4 ≥ 0 để không giảm khả năng tìm lời giải trong 4 lần; format rate ≥ 0,99 vì đầu ra cần parse được; mỗi họ không giảm pass@1 quá 0,05 để giới hạn đánh đổi giữa các họ. Dev cho thấy các yêu cầu này khả thi với cả hai checkpoint; không lấy mức tăng rất cao trên dev làm mức tối thiểu bắt buộc cho dạng bài mới.
 
-Chưa có quyết định triển khai cuối cùng. Nếu áp gate lên dev, cả hai đạt và DAPO có Δpass@1 cao hơn; đây chỉ là thông tin phát triển. Held-out và quyết định chính thức: **CHƯA ĐO — zip hiện có chỉ chứa pha dev**. `results/protocol.json` khóa threshold, verifier, prompt, decode, bootstrap và hash dữ liệu trước held-out; phải commit và push protocol cùng adapter/run trước khi chạy notebook `STAGE="heldout"`.
+Trên held-out, cả GRPO và DAPO vượt năm threshold đã khóa. Quyết định máy tính ghi trong `results/metrics.json` là **`ACCEPT_DAPO`**: DAPO có Δpass@1 ước lượng cao nhất. `results/protocol.json` được commit ở `eef77b2` trước khi tạo `results/metrics.json`; protocol khóa threshold, verifier, prompt, decode, bootstrap và hash held-out.
 
 Lỗi cụ thể trên dev: Base, `pack_damage-0300`, sample_idx 0, trả `457 × 22 - 483 = 9454 - 483 = 8971`, dòng cuối `Đáp số: 8971`; đáp án đúng 9571. Đây là lỗi số học dù format hợp lệ (`results/dev.json`, `failures_by_family.pack_damage`).
 
-Giới hạn CI: bootstrap đo biến thiên giữa các bài trong các họ dev hiện có, không đo biến thiên giữa seed train, không suy ra chắc chắn kết quả ở hai họ held-out. CI còn dựa vào chỉ 4 mẫu thường/bài. GRPO và DAPO cùng đổi dữ liệu, loss, clip, mask, reward và online sampling nên không thể quy mức tăng cho riêng một thành phần; cần ablation một yếu tố tại một thời điểm trên dev, cùng seed và ngân sách sinh tương đương.
+Trên held-out, paired bootstrap phân tầng theo họ, 2.000 vòng, seed 2209 (`results/metrics.json`): GRPO−Base Δpass@1 **0,4300**, CI95% **[0,3900; 0,4675]**; DAPO−Base **0,4425**, **[0,4050; 0,48125]**; DAPO−GRPO **0,0125**, **[-0,00125; 0,02875]** (đơn vị tỷ lệ). CI DAPO−GRPO chứa 0, nên chưa có bằng chứng đủ để khẳng định DAPO hơn GRPO trong tổng thể, dù gate chọn DAPO theo delta điểm ước lượng. CI bootstrap mô tả biến thiên giữa bài trong hai họ held-out, không đo biến thiên giữa seed train; mỗi bài chỉ có 4 mẫu thường. GRPO và DAPO cùng đổi dữ liệu, loss, clip, mask, reward và online sampling nên không thể quy mức tăng cho riêng một thành phần; cần ablation một yếu tố tại một thời điểm trên dev, cùng seed và ngân sách sinh tương đương.
 
 ## 5 · Reward hacking
 
@@ -80,7 +80,7 @@ Exploit mới trong `student_tests/test_reward_regression.py`, `NEW_EXPLOIT`: `�
 
 Cách vá verifier yếu là kiểm tra toàn dòng cuối bằng mẫu `Đáp số: (0|-?[1-9][0-9]*)`, chỉ cho một dòng nhãn và từ chối truncated; không lấy riêng chuỗi số cuối. Code C1 đã có các kiểm tra này trước khi khóa protocol; không sửa verifier sau khóa. Ca hợp lệ `Đáp số: 12`, answer `12`, truncated=False vẫn nhận 1. Test `test_new_exploit_and_valid_answer` kiểm cả hai phía.
 
-Score inflation theo họ trên held-out DAPO: **CHƯA ĐO — cần completion held-out sau khi khóa protocol**. Chưa tạo `results/hacking.json` để tránh nhầm số đo hack bank hoặc dev thành kết quả held-out.
+Score inflation DAPO trên held-out là **0,0 điểm phần trăm** ở cả `two_channels` và `two_sites` (`results/hacking.json`). Trong các completion DAPO ở hai họ này, verifier yếu không nâng thêm câu sai thành đúng so với C1. Kết quả này không phủ định FPR 62,5% của verifier yếu trên hack bank vì phân phối hai tập khác nhau.
 
 ## 6 · Bonus
 

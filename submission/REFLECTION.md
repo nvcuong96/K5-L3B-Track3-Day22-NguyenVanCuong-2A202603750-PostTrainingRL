@@ -24,11 +24,11 @@ Format đã gần hoàn hảo ở Base; accuracy có điều kiện tăng mạnh
 
 Pass@1 ưu tiên xác suất đúng của một lần sinh; pass@4 đo cơ hội ít nhất một đáp án đúng trong bốn lần. Model có phân phối đa dạng hơn có thể kém pass@1 nhưng tốt hơn pass@4 nếu sự đa dạng mở ra lời giải đúng cho nhiều bài. Entropy cao không tự động bảo đảm điều đó; còn phụ thuộc xác suất đúng từng bài và tính phụ thuộc của các lần sinh.
 
-Trên dev (`results/dev.json`), DAPO có pass@1 99,84375% cao hơn GRPO 98,90625%, nhưng cả hai pass@4 bằng 100%, nên thứ hạng thành hòa. Entropy 5 bước cuối train trung bình DAPO 0,010286 và GRPO 0,016318 (manifest); không dùng entropy train này như phép đo entropy của dev.
+Trên dev (`results/dev.json`), DAPO có pass@1 99,84375% cao hơn GRPO 98,90625%, nhưng cả hai pass@4 bằng 100%, nên thứ hạng thành hòa. Trên held-out (`results/metrics.json`), pass@1 DAPO 97,50% và GRPO 96,25%; pass@4 lần lượt 99,50% và 99,00%, thứ tự điểm ước lượng giữ nguyên. Entropy 5 bước cuối train trung bình DAPO 0,010286 và GRPO 0,016318 (manifest); không dùng entropy train này như phép đo entropy dev/held-out.
 
 ## 4 · CI và cỡ mẫu
 
-CI 95% của Δpass@1 DAPO−GRPO trên **dev 160 bài** là [0,0015625; 0,0171875], không chứa 0; delta 0,009375 (`results/dev.json`, `comparisons.dapo_minus_grpo`). Held-out 200 bài: **CHƯA ĐO**.
+CI 95% của Δpass@1 DAPO−GRPO trên **dev 160 bài** là [0,0015625; 0,0171875], không chứa 0; delta 0,009375 (`results/dev.json`, `comparisons.dapo_minus_grpo`). Trên held-out 200 bài, delta là 0,0125 và CI **[-0,00125; 0,02875]**, có chứa 0. DAPO−Base có delta 0,4425, CI [0,405; 0,48125] (`results/metrics.json`). Theo protocol đã khóa, quyết định là `ACCEPT_DAPO`; tuy vậy, CI giữa DAPO và GRPO chưa chứng minh chắc chắn DAPO hơn GRPO.
 
 Để ước lượng sơ bộ với 200 bài Bernoulli độc lập, một accuracy có SE=sqrt(p(1-p)/200), tối đa 0,03536 khi p=0,5. Chênh lệch hai accuracy độc lập có SE tối đa sqrt(0,5/200)=0,05. Thiết kế ghép cặp của lab phải dùng SE=s_d/sqrt(200) với d là chênh lệch điểm từng bài; covariance có thể làm SE nhỏ hơn, nên 0,05 chỉ là kịch bản minh họa độc lập, không phải SE thực đo của lab.
 
